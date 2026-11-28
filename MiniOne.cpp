@@ -2,6 +2,7 @@
 #include<fstream>
 #include<string>
 #include<vector>
+#include<cmath>
 
 using namespace std;
 
@@ -262,6 +263,61 @@ struct ImageV {
 
         return 0;
     }
+    void showMenu()
+    {
+        cout << "\n------------------- MENU -------------------\n";
+        cout << " 1. Change brightness\n";
+        cout << " 2. Negative\n";
+        cout << " 3. Rotate\n";
+        cout << " 4. Flip\n";
+        cout << " 5. Stretch Contrast\n";
+        cout << " 6. Blur\n";
+        cout << " 7. Crop\n";
+        cout << " 8. Scale\n";
+        cout << " 9. Resize\n";
+        cout << " 10. Threshold\n";
+        cout << " 11. Intesity Clip\n";
+        cout << " 12. Filters\n";
+        cout << " 13. Concatenate\n";
+        cout << " 14. Blend\n";
+        cout << " 15. Cross Fade\n";
+        cout << " 16. Subtract\n";
+        cout << " 17. Similarity\n";
+        cout << " 18. Classify\n";
+        cout << " 0. Exit\n";
+        cout << "Enter your choice: ";
+    }
+    void showFlipMenu()
+    {
+        cout << "\n--- Flip ---\n";
+        cout << " 1. Vertical flip\n";
+        cout << " 2. Horizontal flip\n";
+        cout << " 0. Back\n";
+    }
+    void showRotateMenu()
+    {
+        cout << "\n--- Rotate ---\n";
+        cout << " 1. Rotate full (poori image nazar aaye)\n";
+        cout << " 2. Rotate clip (bahar wala hissa kat jaye)\n";
+        cout << " 0. Back\n";
+    }
+    void showFilterMenu()
+    {
+        cout << "\n--- Filters ---\n";
+        cout << " 1. Median filter\n";
+        cout << " 2. Max filter\n";
+        cout << " 3. Min filter\n";
+        cout << " 4. Spatial filter (mask)\n";
+        cout << " 0. Back\n";
+    }
+    void showConcatMenu()
+    {
+        cout << "\n--- Concatenate ---\n";
+        cout << " 1. Horizontal (second image left mein)\n";
+        cout << " 2. Vertical (second image neeche)\n";
+        cout << " 0. Back\n";
+    }
+
 };
 
 int main() {

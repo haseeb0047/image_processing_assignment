@@ -271,19 +271,18 @@ struct ImageV {
         cout << " 3. Rotate\n";
         cout << " 4. Flip\n";
         cout << " 5. Stretch Contrast\n";
-        cout << " 6. Blur\n";
-        cout << " 7. Crop\n";
-        cout << " 8. Scale\n";
-        cout << " 9. Resize\n";
-        cout << " 10. Threshold\n";
-        cout << " 11. Intesity Clip\n";
-        cout << " 12. Filters\n";
-        cout << " 13. Concatenate\n";
-        cout << " 14. Blend\n";
-        cout << " 15. Cross Fade\n";
-        cout << " 16. Subtract\n";
-        cout << " 17. Similarity\n";
-        cout << " 18. Classify\n";
+        cout << " 6. Crop\n";
+        cout << " 7. Scale\n";
+        cout << " 8. Resize\n";
+        cout << " 9. Threshold\n";
+        cout << " 10. Intesity Clip\n";
+        cout << " 11. Filters\n";
+        cout << " 12. Concatenate\n";
+        cout << " 13. Blend\n";
+        cout << " 14. Cross Fade\n";
+        cout << " 15. Subtract\n";
+        cout << " 16. Similarity\n";
+        cout << " 17. Classify\n";
         cout << " 0. Exit\n";
         cout << "Enter your choice: ";
     }
@@ -320,33 +319,286 @@ struct ImageV {
 
 };
 
+
 int main() {
-    // The main function will present all the functions to the user
-    // as a menu driven application
+    ImageV Img[3];
+    for (int i = 0; i < 3; i++)
+    {
+        Img[i].ImageLoaded = false;
+        Img[i].ImageModified = false;
+    }
 
+    cout << "========= PF Project 1: Image Editor =========\n";
 
-    // Following temporary code is for testing individual functions
-    // and will be deleted in the final version
+    // Keeps asking for a file name until the main image is loaded.
+    string name;
+    int result = -1;
+    while (result != 0 && cin)
+    {
+        cout << "Enter the image file name : ";
+        cin >> name;
+        result = Img[0].loadImage(name);
+        if (result == -1)
+            cout << "Could not open the file.\n";
+        else if (result == -2)
+            cout << "This is not a plain PGM file.\n";
+        else if (result == -3)
+            cout << "The file ended too early.\n";
+    }
 
-    ImageV Img[2];
+    // NOTE: every option changes the current picture, so changes add up.
+    int choice = -1;
+    while (choice != 0 && cin)
+    {
+        Img[0].showMenu();
+        cin >> choice;
+        if (!cin) // the input was not a number
+            break;
 
-    vector<vector<double>> FilterMask = vector<vector<double>>(3, vector<double>(3)) ;
-    FilterMask[0][0] = 1.0 / 9;
-    FilterMask[0][1] = 1.0 / 9;
-    FilterMask[0][2] = 1.0 / 9;
-    FilterMask[1][0] = 1.0 / 9;
-    FilterMask[1][1] = 1.0 / 9;
-    FilterMask[1][2] = 1.0 / 9;
-    FilterMask[2][0] = 1.0 / 9;
-    FilterMask[2][1] = 1.0 / 9;
-    FilterMask[2][2] = 1.0 / 9;
- 
-    Img[0].loadImage("C:\\Data\\img.pgm");
-    Img[1].loadImage("C:\\Data\\orange.pgm");
-    for(int i = 0; i < 10; i++)
-        Img[0].SpatialFilter(FilterMask);
+        // Options 12 to 17 need a second image (option 17 needs a third one too)
+        if (choice >= 12 && choice <= 17)
+        {
+            int last = (choice == 17) ? 2 : 1;
+            for (int k = 1; k <= last; k++)
+            {
+                string label = "second image";
+                if (choice == 16)
+                    label = "template image";
+                else if (choice == 17 && k == 1)
+                    label = "average image";
+                else if (choice == 17 && k == 2)
+                    label = "male template image";
 
-    Img[0].saveImage("C:\\Data\\img0.pgm");
-    
+                result = -1;
+                while (result != 0 && cin)
+                {
+                    cout << "Enter the " << label << " file name: ";
+                    cin >> name;
+                    result = Img[k].loadImage(name);
+                    if (result == -1)
+                        cout << "Could not open the file.\n";
+                    else if (result == -2)
+                        cout << "This is not a plain PGM file.\n";
+                    else if (result == -3)
+                        cout << "The file ended too early.\n";
+                }
+            }
+        }
+
+        bool changed = true;
+        int saveIndex = 0;
+
+        switch (choice)
+        {
+        case 1:
+        {
+            double mul;
+            int add;
+            cout << "Enter the multiplier : ";
+            cin >> mul;
+            cout << "Enter the value to add : ";
+            cin >> add;
+            Img[0].ChangeB(mul, add);
+            break;
+        }
+        case 2:
+            Img[0].Negative();
+            break;
+        case 3:
+        {
+            int type;
+            Img[0].showRotateMenu();
+            cout << "Enter your choice: ";
+            cin >> type;
+            if (type == 1 || type == 2)
+            {
+                double theta;
+                cout << "Enter the angle in degrees: ";
+                cin >> theta;
+                if (type == 1)
+                    Img[0].RotateFull(theta);
+                else
+                    Img[0].RotateClip(theta);
+            }
+            else
+                changed = false;
+            break;
+        }
+        case 4:
+        {
+            int type;
+            Img[0].showFlipMenu();
+            cout << "Enter your choice: ";
+            cin >> type;
+            if (type == 1)
+                Img[0].VFlip();
+            else if (type == 2)
+                Img[0].HFlip();
+            else
+                changed = false;
+            break;
+        }
+        case 5:
+            Img[0].StretchContrast();
+            break;
+        case 6:
+        {
+            int left, top, right, bottom;
+            cout << "Enter Left column: ";
+            cin >> left;
+            cout << "Enter Top row: ";
+            cin >> top;
+            cout << "Enter Right column: ";
+            cin >> right;
+            cout << "Enter Bottom row: ";
+            cin >> bottom;
+            Img[0].Crop(left, top, right, bottom);
+            break;
+        }
+        case 7:
+        {
+            double ratio;
+            cout << "Enter the scale ratio (example 0.5 or 2): ";
+            cin >> ratio;
+            Img[0].Scale(ratio);
+            break;
+        }
+        case 8:
+        {
+            int nr, nc;
+            cout << "Enter the new number of rows: ";
+            cin >> nr;
+            cout << "Enter the new number of columns: ";
+            cin >> nc;
+            Img[0].Resize(nr, nc);
+            break;
+        }
+        case 9:
+        {
+            int t;
+            cout << "Enter the threshold: ";
+            cin >> t;
+            Img[0].Threshold(t);
+            break;
+        }
+        case 10:
+        {
+            int low, high;
+            cout << "Enter the low range: ";
+            cin >> low;
+            cout << "Enter the high range: ";
+            cin >> high;
+            Img[0].IntensityClip(low, high);
+            break;
+        }
+        case 11:
+        {
+            int type;
+            Img[0].showFilterMenu();
+            cout << "Enter your choice: ";
+            cin >> type;
+            if (type >= 1 && type <= 3)
+            {
+                int size;
+                cout << "Enter the neighborhood size : ";
+                cin >> size;
+                if (type == 1)
+                    Img[0].MedianFilter(size);
+                else if (type == 2)
+                    Img[0].MaxFilter(size);
+                else
+                    Img[0].MinFilter(size);
+            }
+            else if (type == 4)
+            {
+                vector<vector<double>> FilterMask(3, vector<double>(3, 1.0/9));
+                Img[0].SpatialFilter(FilterMask);
+            }
+            else
+                changed = false;
+            break;
+        }
+        case 12:
+        {
+            int type;
+            Img[0].showConcatMenu();
+            cout << "Enter your choice: ";
+            cin >> type;
+            if (type == 1)
+                Img[0].H_Cat(Img[1]);
+            else if (type == 2)
+                Img[0].V_Cat(Img[1]);
+            else
+                changed = false;
+            break;
+        }
+        case 13:
+        {
+            double alpha;
+            cout << "Enter alpha (0 to 1): ";
+            cin >> alpha;
+            if (Img[0].Blend(Img[1], Img[2], alpha) == 0)
+                saveIndex = 2;
+            else
+            {
+                cout << "Blend failed.\n";
+                changed = false;
+            }
+            break;
+        }
+        case 14:
+        {
+            double step;
+            string path;
+            cout << "Enter the step : ";
+            cin >> step;
+            cout << "Enter the output folder : ";
+            cin >> path;
+            Img[0].CrossFade(Img[1], step, path);
+            changed = false;
+            break;
+        }
+        case 15:
+            Img[0].Subtract(Img[1]);
+            break;
+        case 16:
+            cout << "Cosine similarity = " << Img[0].Similarity(Img[1]) << "\n";
+            changed = false;
+            break;
+        case 17:
+            if (Img[0].Classify(Img[1], Img[2]) == 1)
+                cout << "Result: MALE\n";
+            else
+                cout << "Result: FEMALE\n";
+            changed = false;
+            break;
+        case 0:
+            changed = false;
+            break;
+        default:
+            cout << "Invalid choice.\n";
+            changed = false;
+        }
+
+        if (changed)
+        {
+            cout << "Save the result as ";
+            cin >> name;
+            while ((name.length() < 5 || name.substr(name.length() - 4) != ".pgm") && cin)
+            {
+                cout << "The name must end with .pgm. Try again: ";
+                cin >> name;
+            }
+            int r = Img[saveIndex].saveImage(name);
+            if (r == 0)
+                cout << "Saved. Open " << name << " in the PGM viewer to check it.\n";
+            else if (r == -1)
+                cout << "Could not create the file. Check the folder.\n";
+            else
+                cout << "Nothing to save (the image is not loaded).\n";
+        }
+    }
+
+    cout << "Goodbye!\n";
     return 0;
 }

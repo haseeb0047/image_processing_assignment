@@ -91,14 +91,36 @@ struct ImageV {
     void Negative() {
         // Compute Negative of the image
         // i.e. reverse intensity level 
-
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+            ImageData[i][j]=MaxGray-ImageData[i][j];
+        }
+    }
         return;
     }
 
     void ChangeB(double Mul = 1, int Add = 0) {
         // Change brightness intensity using a multiplicative and additive Factor
         // so new value is Mul * Old Value  + Add
-
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+            double value;
+           value=Mul*ImageData[i][j]+Add;
+            if(value>MaxGray)
+            {
+                value=MaxGray;
+            }
+            else if(value<0)
+            {
+                value=0;
+            }
+            ImageData[i][j]=(int)value;
+        }
+    }
         return;
     }
 
@@ -133,29 +155,105 @@ struct ImageV {
         // In linear contrast streatching the new intensity value is computed using fornula
         // MaxGray * (OldValue - MinVlaue)/(MaxValue - MinValue)
         //MinValue/MaxValue if overall minimum/maximum value in the entire image
-
+        int MaxVal=ImageData[0][0];
+        int MinVal=ImageData[0][0];
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+           if(ImageData[i][j]>MaxVal)
+           {
+            MaxVal=ImageData[i][j];
+           }
+           else if (ImageData[i][j]<MinVal)
+           {
+            MinVal=ImageData[i][j];
+           }
+        }
+    }
+    if (MaxVal!=MinVal)
+    {
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+           ImageData[i][j]=  MaxGray * (ImageData[i][j] - MinVal)/(MaxVal - MinVal);
+        }
+    }
+    }
+    else
+    {
+    return;  
+    }
         return;
     }
 
     void VFlip() {
         // Filp the image so that new image is reflection in the y-axis (columns) direction
-
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns/2;j++)
+        {
+        int temp;
+        temp=ImageData[i][j];
+        ImageData[i][j]=ImageData[i][Columns-j-1];
+        ImageData[i][Columns-j-1]=temp;
+        }
+    }
     }
     
 	void HFlip() {
         // Filp the image so that new image is reflection in the x-axis (rows) direction
-
+     for(int i=0;i<Rows/2;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+        int temp;
+        temp=ImageData[i][j];
+        ImageData[i][j]=ImageData[Rows-i-1][j];
+        ImageData[Rows-i-1][j]=temp;
+        }
+    }
+    
         return;
     }
 
     void Crop(int Left, int Top, int Right, int bottom) {
         // modify the image data so that it is croped part of the image
+    if (Left < 0 || Top < 0 || Right >= Columns || bottom >= Rows)
+    {
+        return;
+    }
+    if (Left > Right || Top > bottom)
+    {
+      return;
+    }
+    int NewColumns = Right - Left + 1;
+    int NewRows = bottom - Top + 1;
 
+    vector<vector<int>> I(NewRows, vector<int>(NewColumns));
+
+    for (int i = 0; i < NewRows; i++)
+    {
+        for (int j = 0; j < NewColumns; j++)
+        {
+            I[i][j] = ImageData[Top + i][Left + j];
+        }
+    }
+    ImageData = I;
+    Rows = NewRows;
+    Columns = NewColumns;
     }
 
     void Scale(double Ratio) {
         // Calculate new rows and columns and call the resize function
-
+    int NewRows=int(Rows*Ratio);
+    int NewColumns=int (Columns*Ratio);
+    if(NewRows<1 || NewColumns<1)
+    {
+        return;
+    }
+    Resize(NewRows,NewColumns);
     }
 
     void Resize(int NR, int NC) {
@@ -183,18 +281,49 @@ struct ImageV {
         // Apply a threshold so that intensity value greater than threshold 
         // is set to MaxGray and intensity less than or equal to threshold becoms 0
         // i.e. Image becomes binary (Two intensity levels only)
-
+    for(int i=0;i<Rows;i++)
+    {
+        for(int j=0;j<Columns;j++)
+        {
+            if(ImageData[i][j]>T)
+            {
+                ImageData[i][j]=MaxGray;
+            }
+            else if(ImageData[i][j]<=T)
+            {
+                ImageData[i][j]=0;
+            }
+        }
+    }
     }
 
     void IntensityClip(int LowRange, int HighRange) {
         // For the entire image the intensity greate than HighRange is set to HighRange
         //and the intensity less than lowRange is set to LowRange
+        if(LowRange>HighRange)
+        return;
+        for(int i=0;i<Rows;i++)
+        {
+            for(int j=0;j<Columns;j++)
+            {
+               if (ImageData[i][j]>HighRange)
+               {
+                ImageData[i][j]=HighRange;
+               }
+               else if(ImageData[i][j]<LowRange)
+               {
+                ImageData[i][j]=LowRange;
+               }
+               
+                
+            }
+        }
     }
 
     void MedianFilter(int NeighborhoodSize) {
         //Every intensity value is replaced with the median
         //value of intensities within a neighborhood of spesified size
-
+    
     }
 
     void MaxFilter(int NeighborhoodSize) {

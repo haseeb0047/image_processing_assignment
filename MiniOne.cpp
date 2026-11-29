@@ -105,6 +105,36 @@ struct ImageV {
     void RotateFull(double theta) {
         // Rotate the entire image using inverse mapping 
         // Make sure the entire image remains within the view after rotation
+        theta = -3.1415 / 180 * theta;
+        double ct = cos(theta);
+        double st = sin(theta);
+        int newcols = Columns*fabs(ct) + Rows*fabs(st);
+        int newrows = Columns*fabs(st) + Rows*fabs(ct);
+
+        vector<vector<int>> I = vector<vector<int>>(newrows,vector<int>(newcols));
+
+        double cr = (Rows - 1) / 2.0, cc = (Columns - 1) / 2.0;
+        double ncr = (newrows - 1) / 2.0, ncc = (newcols - 1) / 2.0;
+
+        for(int r=0; r<newrows; r++)
+        {
+            for(int c=0; c<newcols; c++)
+            {
+                double dr = r - ncr;
+                double dc = c - ncc;
+
+                int nr = dr * ct - dc * st + cr;
+                int nc = dr * st + dc * ct + cc;
+
+                if(InRange(nr,nc))
+                {
+                    I[r][c] = ImageData[nr][nc];
+                }
+            }
+        }
+        ImageData = I;
+        Rows = newrows;
+        Columns = newcols;
     }
 
     void RotateClip(double theta) {
@@ -296,8 +326,8 @@ struct ImageV {
     void showRotateMenu()
     {
         cout << "\n--- Rotate ---\n";
-        cout << " 1. Rotate full (poori image nazar aaye)\n";
-        cout << " 2. Rotate clip (bahar wala hissa kat jaye)\n";
+        cout << " 1. Rotate full\n";
+        cout << " 2. Rotate clip\n";
         cout << " 0. Back\n";
     }
     void showFilterMenu()
@@ -306,14 +336,14 @@ struct ImageV {
         cout << " 1. Median filter\n";
         cout << " 2. Max filter\n";
         cout << " 3. Min filter\n";
-        cout << " 4. Spatial filter (mask)\n";
+        cout << " 4. Spatial filter\n";
         cout << " 0. Back\n";
     }
     void showConcatMenu()
     {
         cout << "\n--- Concatenate ---\n";
-        cout << " 1. Horizontal (second image left mein)\n";
-        cout << " 2. Vertical (second image neeche)\n";
+        cout << " 1. Horizontal\n";
+        cout << " 2. Vertical\n";
         cout << " 0. Back\n";
     }
 

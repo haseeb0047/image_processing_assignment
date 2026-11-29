@@ -89,39 +89,36 @@ struct ImageV {
     }
 
     void Negative() {
-        // Compute Negative of the image
-        // i.e. reverse intensity level 
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        for(int i=0;i<Rows;i++)
         {
-            ImageData[i][j]=MaxGray-ImageData[i][j];
+            for(int j=0;j<Columns;j++)
+            {
+                ImageData[i][j]=MaxGray-ImageData[i][j];
+            }
         }
-    }
         return;
     }
 
     void ChangeB(double Mul = 1, int Add = 0) {
         // Change brightness intensity using a multiplicative and additive Factor
         // so new value is Mul * Old Value  + Add
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        for(int i=0;i<Rows;i++)
         {
-            double value;
-           value=Mul*ImageData[i][j]+Add;
-            if(value>MaxGray)
+            for(int j=0;j<Columns;j++)
             {
-                value=MaxGray;
+                double value;
+                value=Mul*ImageData[i][j]+Add;
+                if(value>MaxGray)
+                {
+                    value=MaxGray;
+                }
+                else if(value<0)
+                {
+                    value=0;
+                }
+                ImageData[i][j]=(int)value;
             }
-            else if(value<0)
-            {
-                value=0;
-            }
-            ImageData[i][j]=(int)value;
         }
-    }
-        return;
     }
 
     void RotateFull(double theta) {
@@ -187,103 +184,98 @@ struct ImageV {
         //MinValue/MaxValue if overall minimum/maximum value in the entire image
         int MaxVal=ImageData[0][0];
         int MinVal=ImageData[0][0];
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        //finding maximum and minimium values in image
+        for(int i=0;i<Rows;i++)
         {
-           if(ImageData[i][j]>MaxVal)
-           {
-            MaxVal=ImageData[i][j];
-           }
-           else if (ImageData[i][j]<MinVal)
-           {
-            MinVal=ImageData[i][j];
-           }
+            for(int j=0;j<Columns;j++)
+            {
+                if(ImageData[i][j]>MaxVal)
+                {
+                    MaxVal=ImageData[i][j];
+                }
+                else if (ImageData[i][j]<MinVal)
+                {
+                    MinVal=ImageData[i][j];
+                }
+            }
         }
-    }
-    if (MaxVal!=MinVal)
-    {
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        if (MaxVal!=MinVal)
         {
-           ImageData[i][j]=  MaxGray * (ImageData[i][j] - MinVal)/(MaxVal - MinVal);
+            for(int i=0;i<Rows;i++)
+            {
+                for(int j=0;j<Columns;j++)
+                {
+                    ImageData[i][j] =  MaxGray * (ImageData[i][j] - MinVal)/(MaxVal - MinVal);
+                }
+            }
         }
-    }
-    }
-    else
-    {
-    return;  
-    }
         return;
     }
 
     void VFlip() {
         // Filp the image so that new image is reflection in the y-axis (columns) direction
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns/2;j++)
+        for(int i=0;i<Rows;i++)
         {
-        int temp;
-        temp=ImageData[i][j];
-        ImageData[i][j]=ImageData[i][Columns-j-1];
-        ImageData[i][Columns-j-1]=temp;
+            for(int j=0;j<Columns/2;j++)
+            {
+                int temp;
+                temp=ImageData[i][j];
+                ImageData[i][j]=ImageData[i][Columns-j-1];
+                ImageData[i][Columns-j-1]=temp;
+            }
         }
-    }
     }
     
 	void HFlip() {
         // Filp the image so that new image is reflection in the x-axis (rows) direction
-     for(int i=0;i<Rows/2;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        for(int i=0;i<Rows/2;i++)
         {
-        int temp;
-        temp=ImageData[i][j];
-        ImageData[i][j]=ImageData[Rows-i-1][j];
-        ImageData[Rows-i-1][j]=temp;
+            for(int j=0;j<Columns;j++)
+            {
+                int temp;
+                temp=ImageData[i][j];
+                ImageData[i][j]=ImageData[Rows-i-1][j];
+                ImageData[Rows-i-1][j]=temp;
+            }
         }
-    }
-    
-        return;
     }
 
     void Crop(int Left, int Top, int Right, int bottom) {
         // modify the image data so that it is croped part of the image
-    if (Left < 0 || Top < 0 || Right >= Columns || bottom >= Rows)
-    {
-        return;
-    }
-    if (Left > Right || Top > bottom)
-    {
-      return;
-    }
-    int NewColumns = Right - Left + 1;
-    int NewRows = bottom - Top + 1;
-
-    vector<vector<int>> I(NewRows, vector<int>(NewColumns));
-
-    for (int i = 0; i < NewRows; i++)
-    {
-        for (int j = 0; j < NewColumns; j++)
+        if (Left < 0 || Top < 0 || Right >= Columns || bottom >= Rows)
         {
-            I[i][j] = ImageData[Top + i][Left + j];
+            return;
         }
-    }
-    ImageData = I;
-    Rows = NewRows;
-    Columns = NewColumns;
+        if (Left > Right || Top > bottom)
+        {
+            return;
+        }
+        int NewColumns = Right - Left + 1;
+        int NewRows = bottom - Top + 1;
+
+        vector<vector<int>> I(NewRows, vector<int>(NewColumns));
+
+        for (int i = 0; i < NewRows; i++)
+        {
+            for (int j = 0; j < NewColumns; j++)
+            {
+                I[i][j] = ImageData[Top + i][Left + j];
+            }
+        }
+        ImageData = I;
+        Rows = NewRows;
+        Columns = NewColumns;
     }
 
     void Scale(double Ratio) {
         // Calculate new rows and columns and call the resize function
-    int NewRows=int(Rows*Ratio);
-    int NewColumns=int (Columns*Ratio);
-    if(NewRows<1 || NewColumns<1)
-    {
-        return;
-    }
-    Resize(NewRows,NewColumns);
+        int NewRows=int(Rows*Ratio);
+        int NewColumns=int (Columns*Ratio);
+        if(NewRows<1 || NewColumns<1)
+        {
+            return;
+        }
+        Resize(NewRows,NewColumns);
     }
 
     void Resize(int NR, int NC) {
@@ -292,7 +284,7 @@ struct ImageV {
 
         double RRatio = Rows / (double)NR, CRatio = Columns / (double)NC;
 
-        vector<vector<int>> I = vector<vector<int>>(NR + 1, vector<int>(NC + 1));
+        vector<vector<int>> I = vector<vector<int>>(NR, vector<int>(NC));
 
         for (int r = 0; r < NR; r++)
             for (int c = 0; c < NC; c++) {
@@ -311,47 +303,45 @@ struct ImageV {
         // Apply a threshold so that intensity value greater than threshold 
         // is set to MaxGray and intensity less than or equal to threshold becoms 0
         // i.e. Image becomes binary (Two intensity levels only)
-    for(int i=0;i<Rows;i++)
-    {
-        for(int j=0;j<Columns;j++)
+        for(int i=0;i<Rows;i++)
         {
-            if(ImageData[i][j]>T)
+            for(int j=0;j<Columns;j++)
             {
-                ImageData[i][j]=MaxGray;
-            }
-            else if(ImageData[i][j]<=T)
-            {
-                ImageData[i][j]=0;
+                if(ImageData[i][j]>T)
+                {
+                    ImageData[i][j]=MaxGray;
+                }
+                else if(ImageData[i][j]<=T)
+                {
+                    ImageData[i][j]=0;
+                }
             }
         }
-    }
     }
 
     void IntensityClip(int LowRange, int HighRange) {
         // For the entire image the intensity greate than HighRange is set to HighRange
         //and the intensity less than lowRange is set to LowRange
         if(LowRange>HighRange)
-        return;
+            return;
         for(int i=0;i<Rows;i++)
         {
             for(int j=0;j<Columns;j++)
             {
                if (ImageData[i][j]>HighRange)
                {
-                ImageData[i][j]=HighRange;
+                    ImageData[i][j]=HighRange;
                }
                else if(ImageData[i][j]<LowRange)
                {
-                ImageData[i][j]=LowRange;
-               }
-               
-                
+                    ImageData[i][j]=LowRange;
+               }    
             }
         }
     }
 
     //sorting in ascending order. required for medianfilter function
-    void sortArray(vector<int> window, int n)
+    void sortArray(vector<int>& window, int n)
     {
         int count = 0;
         for(int i=0; i<n-1; i++)
@@ -372,7 +362,38 @@ struct ImageV {
     void MedianFilter(int NeighborhoodSize) {
         //Every intensity value is replaced with the median
         //value of intensities within a neighborhood of spesified size
-    
+        //temporary array
+        vector<vector<int>> I = vector<vector<int>>(Rows, vector<int>(Columns));
+        I = ImageData;
+        //vector for sorting
+        int size = NeighborhoodSize*NeighborhoodSize;
+        vector<int> window = vector<int>(size);
+
+
+        //covering all rows and columns
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                //checking if ther is a block
+                if((r > NeighborhoodSize/2 - 1 && r < Rows-NeighborhoodSize/2) && (c > NeighborhoodSize/2 - 1 && c < Columns-NeighborhoodSize/2))
+                {
+                    int k=0;
+                    //initializing 1d vector with the block
+                    for(int i=r-NeighborhoodSize/2; i<=r+NeighborhoodSize/2; i++)
+                    {
+                        for(int j=c-NeighborhoodSize/2; j<=c+NeighborhoodSize/2; j++)
+                        {
+                            window[k] = I[i][j];
+                            k++;
+                        }
+                    }
+                    //sorting the 1d vector
+                    sortArray(window,size);
+                    ImageData[r][c] = window[size/2];
+                }
+            }
+        }
     }
 
     void MaxFilter(int NeighborhoodSize) {
@@ -441,6 +462,27 @@ struct ImageV {
     int ApplyFilter(vector<vector<double>> FilterMask, int i, int j) {
         // Apply the given special filter on this image at row i column j
 		double S = 0;
+        int a = FilterMask.size();
+        int b= FilterMask[0].size();
+        //finding offsets
+        int offr = a/2;
+        int offc = b/2;
+        for(int m=0; m < a; m++)
+        {
+            for(int n=0; n < b; n++)
+            {
+                int r = m + i - offr;
+                int c = n + j - offc;
+                if(InRange(r,c))
+                {
+                    S += FilterMask[m][n]*ImageData[r][c];
+                }
+            }
+        }
+        if(S<0) 
+            S=0;
+        else if(S>MaxGray)
+            S=255;
 		
         return (int)S;
     }
@@ -448,14 +490,63 @@ struct ImageV {
 
     void SpatialFilter(vector<vector<double>> FilterMask) {
         // Apply the given special filter on this image
+        vector<vector<int>> I = vector<vector<int>>(Rows, vector<int>(Columns));
+        I = ImageData;
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                I[r][c] = ApplyFilter(FilterMask,r,c);
+            }
+        }
+        ImageData = I;
     }
 
     void H_Cat(ImageV& Second) {
         // Concatenate the second Image to the left of this image
+        int newcols = Columns + Second.Columns;
+        vector<vector<int>> I = vector<vector<int>>(Rows, vector<int>(newcols));
+        if(Second.Rows != Rows)
+        {
+            Second.Resize(Rows,Second.Columns);
+        }
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<newcols; c++)
+            {
+                if(c<Second.Columns)
+                {
+                    I[r][c] = Second.ImageData[r][c];
+                }
+                else
+                    I[r][c] = ImageData[r][c-Second.Columns];
+            }
+        }
+        ImageData = I;
+        Columns = newcols;
     }
 
     void V_Cat(ImageV& Second) {
         // Concatenate the second Image to the bottom of this image
+        int newrows = Rows+Second.Rows;
+        vector<vector<int>> I = vector<vector<int>>(newrows, vector<int>(Columns));
+
+        if(Second.Columns!=Columns)
+            Second.Resize(Second.Rows,Columns);
+        
+        for(int c=0; c<Columns; c++)
+        {
+            for(int r=0; r<newrows; r++)
+            {
+                if(r<Rows)
+                    I[r][c] = ImageData[r][c];
+                else
+                    I[r][c] = Second.ImageData[r-Rows][c];   
+            }
+        }
+        ImageData = I;
+        Rows = newrows;
+
     }
 
     int Blend(ImageV& Second, ImageV& Target, double Alpha) {
@@ -741,7 +832,10 @@ int main() {
             }
             else if (type == 4)
             {
-                vector<vector<double>> FilterMask(3, vector<double>(3, 1.0/9));
+                int size;
+                cout << "Enter size of mask : ";
+                cin >> size;
+                vector<vector<double>> FilterMask(size, vector<double>(size, 1.0/(size*size)));
                 Img[0].SpatialFilter(FilterMask);
             }
             else

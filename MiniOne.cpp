@@ -221,6 +221,25 @@ struct ImageV {
         //and the intensity less than lowRange is set to LowRange
     }
 
+    //sorting in ascending order. required for medianfilter function
+    void sortArray(vector<int> window, int n)
+    {
+        int count = 0;
+        for(int i=0; i<n-1; i++)
+        {
+            for(int j=i+1; j<n; j++)
+            {
+                if(window[i]>window[j])
+                {
+                    int temp=window[i];
+                    window[i] = window[j];
+                    window[j] = temp;
+                }
+                count++;
+            }
+        }
+    }
+
     void MedianFilter(int NeighborhoodSize) {
         //Every intensity value is replaced with the median
         //value of intensities within a neighborhood of spesified size
@@ -228,15 +247,67 @@ struct ImageV {
     }
 
     void MaxFilter(int NeighborhoodSize) {
-        //Every intensity value is replaced with the maximum
-        //value within a neighborhood of spesified size
-
+        //copying original vector to temporary vector I
+        vector<vector<int>> I = vector<vector<int>>(Rows , vector<int>(Columns));
+        I = ImageData;
+        //covering all rows and columns
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                //determining max
+                int max = I[r][c];
+                if((r > NeighborhoodSize/2 - 1 && r < Rows-NeighborhoodSize/2) && (c > NeighborhoodSize/2 - 1 && c < Columns-NeighborhoodSize/2))
+                {
+                    //finding highest number in the array
+                    for(int i=r-NeighborhoodSize/2; i<=r+NeighborhoodSize/2; i++)
+                    {
+                        for(int j=c-NeighborhoodSize/2; j<=c+NeighborhoodSize/2; j++)
+                        {
+                            if(I[i][j] > max)
+                            {
+                                max = I[i][j];
+                            }
+                        }
+                    }
+                    //putting maximum in the original iamge
+                    ImageData[r][c] = max;
+                }
+            }
+        }
     }
 
     void MinFilter(int NeighborhoodSize) {
-        //Every intensity value is replaced with the minimum
-        //value within the neighborhood of spesified size
+        //copying original vector to temporary vector I
+        vector<vector<int>> I = vector<vector<int>>(Rows , vector<int>(Columns));
+        I = ImageData;
+        //covering all rows and columns
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                //determining max
+                int min = I[r][c];
+                if((r > NeighborhoodSize/2 - 1 && r < Rows-NeighborhoodSize/2) && (c > NeighborhoodSize/2 - 1 && c < Columns-NeighborhoodSize/2))
+                {
+                    //finding highest number in the array
+                    for(int i=r-NeighborhoodSize/2; i<=r+NeighborhoodSize/2; i++)
+                    {
+                        for(int j=c-NeighborhoodSize/2; j<=c+NeighborhoodSize/2; j++)
+                        {
+                            if(I[i][j] < min)
+                            {
+                                min = I[i][j];
+                            }
+                        }
+                    }
+                    //putting maximum in the original iamge
+                    ImageData[r][c] = min;
+                }
+            }
+        }
     }
+    
 
     int ApplyFilter(vector<vector<double>> FilterMask, int i, int j) {
         // Apply the given special filter on this image at row i column j

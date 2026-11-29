@@ -555,6 +555,26 @@ struct ImageV {
         // In this case Target = Alpha*This image + (1-Alpha)*Second image
         // Dont forget to resize the second image to have the same size as this image
 
+        if(Alpha<0 || Alpha>1)
+                return -1;
+
+        if(Second.Rows != Rows || Second.Columns != Columns)
+            Second.Resize(Rows,Columns);
+        
+        Target.ImageData = vector<vector<int>>(Rows, vector<int>(Columns));
+        Target.Rows = Rows;
+        Target.Columns = Columns;
+        Target.MaxGray = MaxGray;
+        Target.ImageLoaded = true;
+
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                Target.ImageData[r][c] = ImageData[r][c] * Alpha + Second.ImageData[r][c]*(1-Alpha);
+            }
+        }
+
         return 0;
     }
 
@@ -562,15 +582,65 @@ struct ImageV {
         // This function will crossfade the this image and second image and store each image 
         // in the path specified the parameter OutputPath 
 
+        if (Step <= 0 || Step > 1)
+            return;
+
+        int k=0;
+        double Alpha = 1;
+        
+        if(Second.Rows != Rows || Second.Columns != Columns)
+            Second.Resize(Rows,Columns);
+
+        while(Alpha >= 0)
+        {
+            ImageV Temp;
+            Temp.ImageLoaded = false;
+            if(Blend(Second,Temp,Alpha) == 0)
+            {
+                k++;
+                string name = OutputPath + "crossfade" + to_string(k) + ".pgm";
+                Temp.saveImage(name);
+            }
+            Alpha = Alpha-Step;
+        }
     }
 
     void Subtract(ImageV& Second) {
         // Subtract Second Image from this image
+        if(Second.Rows != Rows || Second.Columns != Columns)
+            Second.Resize(Rows,Columns);
+
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                ImageData[r][c] = ImageData[r][c] - Second.ImageData[r][c];
+                if(ImageData[r][c] < 0)
+                    ImageData[r][c] = 0;
+            }
+        }
     }
 
     double Similarity(ImageV& Tamplate) {
         //Compute similarity (cosine) between the template and this image
         double ANS = 0;
+        double A=0,B=0;
+        double dot = 0;
+
+        //finding dot product
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                dot += ImageData[r][c] * Tamplate.ImageData[r][c];
+                A += ImageData[r][c] * ImageData[r][c];
+                B += Tamplate.ImageData[r][c] * Tamplate.ImageData[r][c];
+            }
+        }
+        double rootA = sqrt(A);
+        double rootB = sqrt(B);
+
+        ANS = dot/(rootA*rootB);
 
         return ANS;
     }

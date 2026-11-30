@@ -165,11 +165,16 @@ struct ImageV {
         double st = sin(theta);
 
         vector<vector<int>> I = vector<vector<int>>(Rows + 1, vector<int>(Columns + 1));
+        double cr = (Rows - 1) / 2.0, cc = (Columns - 1) / 2.0;
 
-        for (int r = 0; r < Rows; r++) {
-            for (int c = 0; c < Columns; c++) {
-                int nr = r * ct - c * st;
-                int nc = r * st + c * ct;
+        for (int r = 0; r < Rows; r++) 
+        {
+            for (int c = 0; c < Columns; c++) 
+            {
+                double dr = r - cr;
+                double dc = c - cc;
+                int nr = dr * ct - dc * st + cr;
+                int nc = dr * st + dc * ct + cc;
                 if (InRange(nr, nc))
                     I[r][c] = ImageData[nr][nc];
             }
@@ -627,6 +632,8 @@ struct ImageV {
         double A=0,B=0;
         double dot = 0;
 
+        if (Tamplate.Rows != Rows || Tamplate.Columns != Columns)
+            Tamplate.Resize(Rows, Columns);
         //finding dot product
         for(int r=0; r<Rows; r++)
         {
@@ -651,6 +658,24 @@ struct ImageV {
         // and then compute cosine similarity of resulting image with a reference 
         //template image of a male. The image will be classified as a male is similarity 
         // value is large enough
+        
+        //subtracting average image from main image
+        if(AVE.Rows != Rows || AVE.Columns != Columns)
+            AVE.Resize(Rows,Columns);
+        if (Template.Rows != Rows || Template.Columns != Columns)
+            Template.Resize(Rows, Columns);
+        for(int r=0; r<Rows; r++)
+        {
+            for(int c=0; c<Columns; c++)
+            {
+                ImageData[r][c] = ImageData[r][c] - AVE.ImageData[r][c];
+                if(ImageData[r][c] < 0)
+                    ImageData[r][c] = 0;
+            }
+        }
+        double Ans = Similarity(Template);
+        if(Ans>0.5)
+            return 1;
 
         return 0;
     }
